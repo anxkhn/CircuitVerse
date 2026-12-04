@@ -113,9 +113,9 @@ class Api::V1::ProjectsController < Api::V1::BaseController
   # PATCH /api/v1/projects/:id
   def update
     authorize @project, :check_edit_access?
-    params.permit(:project)[:name] = sanitize(project_params[:name])
-    @project.update!(project_params)
-    if @project.update(project_params)
+    permitted = project_params
+    permitted[:name] = sanitize(permitted[:name]) if permitted.key?(:name)
+    if @project.update(permitted)
       render json: Api::V1::ProjectSerializer.new(@project, @options), status: :accepted
     else
       invalid_resource!(@project.errors)
@@ -219,6 +219,8 @@ class Api::V1::ProjectsController < Api::V1::BaseController
     private_constant :DATA_URL_PREFIX
 
     def parse_image_data_url(data_url)
+      return nil if data_url.blank? || !data_url.start_with?(DATA_URL_PREFIX)
+
       str = data_url[DATA_URL_PREFIX.length..]
       return nil if str.to_s.empty?
 

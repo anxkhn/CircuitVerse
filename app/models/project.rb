@@ -114,7 +114,7 @@ class Project < ApplicationRecord
     tag = Tag.named(name)
     raise ActiveRecord::RecordNotFound, "Couldn't find Tag with name #{name}" if tag.nil?
 
-    tag.projects
+    joins(:taggings).where(taggings: { tag_id: tag.id })
   end
 
   def tag_list
