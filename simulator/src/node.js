@@ -11,6 +11,7 @@ import Wire from './wire';
 // import { colors } from './themer/themer';
 import { colors } from './themer/themer';
 import ContentionMeta from './contention'
+import { reportBitWidthMismatch } from './conflict';
 
 /**
 * Constructs all the connections of Node node
@@ -434,7 +435,7 @@ export default class Node {
                 if (this.bitWidth != node.bitWidth) {
                     this.highlighted = true;
                     node.highlighted = true;
-                    showError(`BitWidth Error: ${this.bitWidth} and ${node.bitWidth}`);
+                    reportBitWidthMismatch(this, node);
                     break;
                 }
 

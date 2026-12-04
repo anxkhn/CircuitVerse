@@ -1,0 +1,770 @@
+{
+    "contention": {
+        "name": "contention",
+        "timePeriod": 500,
+        "clockEnabled": true,
+        "focussedCircuit": 1001,
+        "orderedTabs": [
+            "1001"
+        ],
+        "scopes": [
+            {
+                "name": "Main",
+                "id": 1001,
+                "allNodes": [
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            4
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            5
+                        ]
+                    },
+                    {
+                        "x": 200,
+                        "y": 100,
+                        "type": 2,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            0,
+                            5
+                        ]
+                    },
+                    {
+                        "x": 200,
+                        "y": 200,
+                        "type": 2,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            1,
+                            5
+                        ]
+                    },
+                    {
+                        "x": 200,
+                        "y": 150,
+                        "type": 2,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3,
+                            4,
+                            2
+                        ]
+                    }
+                ],
+                "Input": [
+                    {
+                        "x": 100,
+                        "y": 100,
+                        "objectType": "Input",
+                        "label": "A",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 0
+                            },
+                            "values": {
+                                "state": 0
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "x": 100,
+                        "y": 200,
+                        "objectType": "Input",
+                        "label": "B",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 1
+                            },
+                            "values": {
+                                "state": 0
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "Output": [
+                    {
+                        "x": 320,
+                        "y": 150,
+                        "objectType": "Output",
+                        "label": "Y",
+                        "direction": "LEFT",
+                        "labelDirection": "RIGHT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 2
+                            },
+                            "constructorParamaters": [
+                                "LEFT",
+                                1
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "bitwidth": {
+        "name": "bitwidth",
+        "timePeriod": 500,
+        "clockEnabled": true,
+        "focussedCircuit": 2001,
+        "orderedTabs": [
+            "2001"
+        ],
+        "scopes": [
+            {
+                "name": "Main",
+                "id": 2001,
+                "allNodes": [
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            1
+                        ]
+                    },
+                    {
+                        "x": -10,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            0
+                        ]
+                    },
+                    {
+                        "x": 20,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            2
+                        ]
+                    }
+                ],
+                "Input": [
+                    {
+                        "x": 100,
+                        "y": 150,
+                        "objectType": "Input",
+                        "label": "C",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 0
+                            },
+                            "values": {
+                                "state": 0
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "NotGate": [
+                    {
+                        "x": 220,
+                        "y": 150,
+                        "objectType": "NotGate",
+                        "label": "N",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 1,
+                                "output1": 2
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "Output": [
+                    {
+                        "x": 320,
+                        "y": 150,
+                        "objectType": "Output",
+                        "label": "Z",
+                        "direction": "LEFT",
+                        "labelDirection": "RIGHT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 3
+                            },
+                            "constructorParamaters": [
+                                "LEFT",
+                                1
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "subcircuit": {
+        "name": "subcircuit",
+        "timePeriod": 500,
+        "clockEnabled": true,
+        "focussedCircuit": 3002,
+        "orderedTabs": [
+            "3001",
+            "3002"
+        ],
+        "scopes": [
+            {
+                "name": "Inner",
+                "id": 3001,
+                "allNodes": [
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            4
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            5
+                        ]
+                    },
+                    {
+                        "x": 200,
+                        "y": 100,
+                        "type": 2,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            0,
+                            5
+                        ]
+                    },
+                    {
+                        "x": 200,
+                        "y": 200,
+                        "type": 2,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            1,
+                            5
+                        ]
+                    },
+                    {
+                        "x": 200,
+                        "y": 150,
+                        "type": 2,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3,
+                            4,
+                            2
+                        ]
+                    }
+                ],
+                "Input": [
+                    {
+                        "x": 100,
+                        "y": 100,
+                        "objectType": "Input",
+                        "label": "X",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 0
+                            },
+                            "values": {
+                                "state": 1
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "ConstantVal": [
+                    {
+                        "x": 100,
+                        "y": 200,
+                        "objectType": "ConstantVal",
+                        "label": "K",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 1
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1,
+                                "1"
+                            ]
+                        }
+                    }
+                ],
+                "Output": [
+                    {
+                        "x": 320,
+                        "y": 150,
+                        "objectType": "Output",
+                        "label": "Q",
+                        "direction": "LEFT",
+                        "labelDirection": "RIGHT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 2
+                            },
+                            "constructorParamaters": [
+                                "LEFT",
+                                1
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "Main",
+                "id": 3002,
+                "allNodes": [
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            1
+                        ]
+                    },
+                    {
+                        "x": 0,
+                        "y": 20,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            0
+                        ]
+                    },
+                    {
+                        "x": 100,
+                        "y": 20,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            2
+                        ]
+                    }
+                ],
+                "Input": [
+                    {
+                        "x": 100,
+                        "y": 150,
+                        "objectType": "Input",
+                        "label": "P",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 0
+                            },
+                            "values": {
+                                "state": 1
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "SubCircuit": [
+                    {
+                        "x": 200,
+                        "y": 130,
+                        "id": 3001,
+                        "label": "",
+                        "inputNodes": [
+                            1
+                        ],
+                        "outputNodes": [
+                            2
+                        ],
+                        "version": "2.0"
+                    }
+                ],
+                "Output": [
+                    {
+                        "x": 420,
+                        "y": 150,
+                        "objectType": "Output",
+                        "label": "R",
+                        "direction": "LEFT",
+                        "labelDirection": "RIGHT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 3
+                            },
+                            "constructorParamaters": [
+                                "LEFT",
+                                1
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "tunnel": {
+        "name": "tunnel",
+        "timePeriod": 500,
+        "clockEnabled": true,
+        "focussedCircuit": 4001,
+        "orderedTabs": [
+            "4001"
+        ],
+        "scopes": [
+            {
+                "name": "Main",
+                "id": 4001,
+                "allNodes": [
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            1
+                        ]
+                    },
+                    {
+                        "x": 0,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            0
+                        ]
+                    },
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3
+                        ]
+                    },
+                    {
+                        "x": 0,
+                        "y": 0,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            2
+                        ]
+                    }
+                ],
+                "Input": [
+                    {
+                        "x": 100,
+                        "y": 100,
+                        "objectType": "Input",
+                        "label": "A",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 0
+                            },
+                            "values": {
+                                "state": 0
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    },
+                    {
+                        "x": 100,
+                        "y": 300,
+                        "objectType": "Input",
+                        "label": "B",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 2
+                            },
+                            "values": {
+                                "state": 0
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "Tunnel": [
+                    {
+                        "x": 200,
+                        "y": 100,
+                        "objectType": "Tunnel",
+                        "label": "",
+                        "direction": "LEFT",
+                        "labelDirection": "RIGHT",
+                        "propagationDelay": 10,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 1
+                            },
+                            "values": {
+                                "identifier": "T"
+                            },
+                            "constructorParamaters": [
+                                "LEFT",
+                                1,
+                                "T"
+                            ]
+                        }
+                    },
+                    {
+                        "x": 200,
+                        "y": 300,
+                        "objectType": "Tunnel",
+                        "label": "",
+                        "direction": "LEFT",
+                        "labelDirection": "RIGHT",
+                        "propagationDelay": 10,
+                        "customData": {
+                            "nodes": {
+                                "inp1": 3
+                            },
+                            "values": {
+                                "identifier": "T"
+                            },
+                            "constructorParamaters": [
+                                "LEFT",
+                                1,
+                                "T"
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    },
+    "loop": {
+        "name": "loop",
+        "timePeriod": 500,
+        "clockEnabled": true,
+        "focussedCircuit": 5001,
+        "orderedTabs": [
+            "5001"
+        ],
+        "scopes": [
+            {
+                "name": "Main",
+                "id": 5001,
+                "allNodes": [
+                    {
+                        "x": 10,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            1
+                        ]
+                    },
+                    {
+                        "x": -10,
+                        "y": -10,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            0
+                        ]
+                    },
+                    {
+                        "x": -10,
+                        "y": 10,
+                        "type": 0,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            3
+                        ]
+                    },
+                    {
+                        "x": 20,
+                        "y": 0,
+                        "type": 1,
+                        "bitWidth": 1,
+                        "label": "",
+                        "connections": [
+                            2
+                        ]
+                    }
+                ],
+                "Input": [
+                    {
+                        "x": 100,
+                        "y": 100,
+                        "objectType": "Input",
+                        "label": "A",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 0,
+                        "customData": {
+                            "nodes": {
+                                "output1": 0
+                            },
+                            "values": {
+                                "state": 0
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                1
+                            ]
+                        }
+                    }
+                ],
+                "NorGate": [
+                    {
+                        "x": 200,
+                        "y": 110,
+                        "objectType": "NorGate",
+                        "label": "L",
+                        "direction": "RIGHT",
+                        "labelDirection": "LEFT",
+                        "propagationDelay": 10,
+                        "customData": {
+                            "nodes": {
+                                "inp": [
+                                    1,
+                                    2
+                                ],
+                                "output1": 3
+                            },
+                            "constructorParamaters": [
+                                "RIGHT",
+                                2,
+                                1
+                            ]
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

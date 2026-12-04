@@ -1,9 +1,10 @@
+/* eslint-disable import/no-cycle */
 import CircuitElement from "../circuitElement";
 import Node, { findNode } from "../node";
 import simulationArea from "../simulationArea";
 import { correctWidth, rect2, fillText } from "../canvasApi";
 import plotArea from "../plotArea";
-import { showError } from "../utils";
+import { reportBitWidthMismatch } from "../conflict";
 /**
  * @class
  * Tunnel
@@ -96,7 +97,7 @@ export default class Tunnel extends CircuitElement {
             if (tunnel.inp1.bitWidth !== this.inp1.bitWidth) {
                 this.inp1.highlighted = true;
                 tunnel.inp1.highlighted = true;
-                showError(`BitWidth Error: ${this.inp1.bitWidth} and ${tunnel.inp1.bitWidth}`);
+                reportBitWidthMismatch(this.inp1, tunnel.inp1);
             }
             if (tunnel.inp1.value !== this.inp1.value) {
                 tunnel.inp1.value = this.inp1.value;

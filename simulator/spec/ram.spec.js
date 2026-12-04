@@ -231,6 +231,7 @@ describe('RAM', () => {
             scheduleBackup(memory);
             first.reBuildCircuit();
             expect(first.localScope.RAM[0].data[0]).toBe(7);
+            expect(first.localScope.name).toBe(memory.name);
         });
 
         test('a RAM replaced at the same place in the subcircuit starts empty', () => {

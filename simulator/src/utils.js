@@ -62,7 +62,7 @@ export function showError(error) {
     if (fadeTimeOut) {
         clearTimeout(fadeTimeOut);
     }
-    $('.alert.alert-danger').fadeOut(() => {
+    $('.alert.alert-danger:not(#conflictMessage)').fadeOut(() => {
         $(this).remove();
     });
     prevErrorMessage = error;

@@ -307,7 +307,7 @@ export default class SubCircuit extends CircuitElement {
     reBuildCircuit() {
         this.data = JSON.parse(scheduleBackup(scopeList[this.id]));
         const oldScope = this.localScope;
-        this.localScope = new Scope(data.name);
+        this.localScope = new Scope(this.data.name);
         loadScope(this.localScope, this.data, true);
         restoreRAMData(oldScope, this.localScope);
         this.lastUpdated = this.localScope.timeStamp;
