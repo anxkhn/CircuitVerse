@@ -382,7 +382,8 @@ export function play(scope = globalScope, resetNodes = false) {
     plotArea.setExecutionTime(); // Waveform thing
     resetNodeHighlights(scope);
     // Reset Nodes if required
-    if (resetNodes || forceResetNodes) {
+    const nodesReset = resetNodes || forceResetNodes;
+    if (nodesReset) {
         scope.reset();
         simulationArea.simulationQueue.reset();
         forceResetNodesSet(false);
@@ -392,6 +393,15 @@ export function play(scope = globalScope, resetNodes = false) {
     simulationArea.contentionPending = new ContentionPendingData();
     // add inputs to the simulation queue
     scope.addInputs();
+    // Memories edited by the user since the last run show the new word at the
+    // current address. After a reset, the inputs reach the memory again anyway.
+    scope.RAM.concat(scope.EEPROM).forEach((memory) => {
+        if (!memory.refreshPending) return;
+        memory.refreshPending = false;
+        if (nodesReset || memory.address.value === undefined) return;
+        memory.dataOut.value = memory.data[memory.address.value] || 0;
+        simulationArea.simulationQueue.add(memory.dataOut);
+    });
     // to check if we have infinite loop in circuit
     let stepCount = 0;
     let elem;

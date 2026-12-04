@@ -11,7 +11,7 @@ import {
     forceResetNodesSet
 } from "./engine";
 import { loadScope } from "./data/load";
-import { showError } from "./utils";
+import { showError, generateId } from "./utils";
 
 import Node, { findNode } from "./node";
 import { fillText, correctWidth, rect2} from "./canvasApi";
@@ -19,6 +19,7 @@ import { colors } from "./themer/themer";
 import { layoutModeGet } from "./layoutMode"
 import { verilogModeGet } from "./Verilog2CV"
 import { sanitizeLabel } from './verilogHelpers';
+import { restoreRAMData } from './sequential/RAM';
 /**
  * Function to load a subcicuit
  * @category subcircuit
@@ -105,6 +106,8 @@ export default class SubCircuit extends CircuitElement {
         this.directionFixed = true;
         this.fixedBitWidth = true;
         this.savedData = savedData;
+        // Identifies the instance across rebuilds of its circuit, see restoreRAMData
+        this.runtimeKey = (savedData && savedData.runtimeKey) || generateId();
         this.inputNodes = [];
         this.outputNodes = [];
         this.localScope = new Scope();
@@ -253,7 +256,7 @@ export default class SubCircuit extends CircuitElement {
      */
     buildCircuit() {
         var subcircuitScope = scopeList[this.id];
-        loadScope(this.localScope, this.data);
+        loadScope(this.localScope, this.data, true);
         this.localScope.name = this.data.name;
         this.lastUpdated = this.localScope.timeStamp;
         updateSimulationSet(true);
@@ -303,8 +306,10 @@ export default class SubCircuit extends CircuitElement {
      */
     reBuildCircuit() {
         this.data = JSON.parse(scheduleBackup(scopeList[this.id]));
+        const oldScope = this.localScope;
         this.localScope = new Scope(data.name);
-        loadScope(this.localScope, this.data);
+        loadScope(this.localScope, this.data, true);
+        restoreRAMData(oldScope, this.localScope);
         this.lastUpdated = this.localScope.timeStamp;
         this.scope.timeStamp = this.localScope.timeStamp;
     }
@@ -563,6 +568,8 @@ export default class SubCircuit extends CircuitElement {
             inputNodes: this.inputNodes.map(findNode),
             outputNodes: this.outputNodes.map(findNode),
             version: this.version,
+            // Removed from data that leaves the session, see stripRuntimeKeys
+            runtimeKey: this.runtimeKey,
         };
         return data;
     }

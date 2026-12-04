@@ -74,6 +74,32 @@ function sameCircuit(backup, data) {
 // Name and attached test in each scope's latest backup, so ordinary edits skip sameCircuit
 const latestMeta = new WeakMap();
 
+/**
+ * Removes the keys that identify RAMs and subcircuits across rebuilds of a
+ * circuit (see restoreRAMData) from data that leaves the session, such as
+ * saved projects and the clipboard, and from data that enters it (loadScope),
+ * so loaded and pasted elements get new keys.
+ * @param {Object} data - data from backUp
+ * @return {Object} the same data
+ * @category data
+ */
+export function stripRuntimeKeys(data) {
+    // Records are built from their own objectType, whichever list they are filed under, so check every list
+    Object.values(data).forEach((list) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((obj) => {
+            if (!obj || typeof obj !== 'object') return;
+            delete obj.runtimeKey;
+            const values = obj.customData && obj.customData.values;
+            if (values && 'runtimeKey' in values) {
+                delete values.runtimeKey;
+                if (Object.keys(values).length === 0) delete obj.customData.values;
+            }
+        });
+    });
+    return data;
+}
+
 export function scheduleBackup(scope = globalScope) {
     const data = backUp(scope);
     var backup = JSON.stringify(data);

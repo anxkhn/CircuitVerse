@@ -11,6 +11,7 @@ import { updateRestrictedElementsInScope } from '../restrictedElementDiv';
 import { forceResetNodesSet } from '../engine';
 import { backUp, scheduleBackup } from './backupCircuit';
 import { projectSavedSet } from './project';
+import { restoreRAMData } from '../sequential/RAM';
 /**
  * Function called to generate a prompt to save an image
  * @param {Scope=} - the circuit in which we want to call redo
@@ -33,7 +34,8 @@ export default function redo(scope = globalScope) {
     loading = true;
     let restoredData;
     try {
-        loadScope(tempScope, JSON.parse(scope.history[scope.history.length - 1]));
+        loadScope(tempScope, JSON.parse(scope.history[scope.history.length - 1]), true);
+        restoreRAMData(scope, tempScope);
         tempScope.backups = scope.backups;
         tempScope.history = scope.history;
         tempScope.id = scope.id;
