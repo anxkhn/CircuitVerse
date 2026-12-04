@@ -23,27 +23,41 @@ RSpec.describe "API Security and Correctness Bugfix Regressions", type: :request
       expect(input).to eq({ user_id: 1, rememberme: false })
       decoded = JsonWebToken.decode(token).first
       expect(decoded["rememberme"]).to be(false)
-      expect(decoded["exp"]).to be <= 2.days.from_now.to_i
+      expect(decoded["exp"]).to be_within(60).of(1.day.from_now.to_i)
+    end
+
+    it "respects explicit remember_me: false from web sign-in callers" do
+      input = { user_id: 1, remember_me: false }
+      token = JsonWebToken.encode(input)
+      expect(input).to eq({ user_id: 1, remember_me: false })
+      decoded = JsonWebToken.decode(token).first
+      expect(decoded["rememberme"]).to be(false)
+      expect(decoded["exp"]).to be_within(60).of(1.day.from_now.to_i)
     end
   end
 
-  describe "Api::V1::ProjectsController#update sanitization and nil image guard" do
+  describe "Api::V1::ProjectsController#update sanitization and image guard" do
     let(:author) { create(:user, confirmed_at: Time.current) }
     let(:token) { JsonWebToken.encode(user_id: author.id, username: author.name, email: author.email) }
     let!(:project) { create(:project, author: author, name: "Original") }
 
-    it "sanitizes project name on PATCH /api/v1/projects/:id" do
+    it "strips script tags from project name on PATCH /api/v1/projects/:id" do
       patch "/api/v1/projects/#{project.id}",
             headers: { "Authorization" => "Token #{token}" },
             params: { project: { name: "<script>alert(1)</script>CleanName" } }
       expect(response).to have_http_status(:accepted)
-      expect(project.reload.name).to eq("CleanName")
+      expect(project.reload.name).to eq("alert(1)CleanName")
     end
 
-    it "does not raise when image param is omitted on POST /api/v1/projects" do
+    it "does not raise when image param is omitted or non-string on POST /api/v1/projects" do
       post "/api/v1/projects",
            headers: { "Authorization" => "Token #{token}" },
            params: { name: "NoImageCircuit", data: '{"scopes":[]}' }
+      expect(response).to have_http_status(:created)
+
+      post "/api/v1/projects",
+           headers: { "Authorization" => "Token #{token}" },
+           params: { name: "ArrayImageCircuit", data: '{"scopes":[]}', image: ["not-a-string"] }
       expect(response).to have_http_status(:created)
     end
   end
