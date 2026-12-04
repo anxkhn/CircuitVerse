@@ -86,14 +86,17 @@ class Project < ApplicationRecord
 
   def fork(user)
     forked_project = dup
+    forked_project.slug = nil
+    forked_project.view = 1
+    forked_project.stars_count = 0
+    forked_project.author_id = user.id
+    forked_project.forked_project_id = id
+    forked_project.name = name
     forked_project.build_project_datum.data = project_datum&.data
-    forked_project.circuit_preview.attach(circuit_preview.blob)
-    forked_project.update!(
-      view: 1, author_id: user.id, forked_project_id: id, name: name
-    )
-    @project = Project.find(id)
-    if @project.author != user # rubocop:disable Style/IfUnlessModifier
-      ForkNotification.with(user: user, project: @project).deliver_later(@project.author)
+    forked_project.circuit_preview.attach(circuit_preview.blob) if circuit_preview.attached?
+    forked_project.save!
+    if author_id != user.id
+      ForkNotification.with(user: user, project: self).deliver_later(author)
     end
     forked_project
   end
@@ -158,13 +161,19 @@ class Project < ApplicationRecord
       errors.add(:project_access_type, "Assignment has to be private")
     end
 
+    def self.profanity_filter
+      @profanity_filter ||= LanguageFilter::Filter.new(matchlist: :profanity)
+    end
+
     def clean_description
-      profanity_filter = LanguageFilter::Filter.new matchlist: :profanity
-      return nil unless profanity_filter.match? description
+      return nil if description.blank?
+
+      pf = self.class.profanity_filter
+      return nil unless pf.match?(description)
 
       errors.add(
         :description,
-        "contains inappropriate language: #{profanity_filter.matched(description).join(', ')}"
+        "contains inappropriate language: #{pf.matched(description).join(', ')}"
       )
     end
 
