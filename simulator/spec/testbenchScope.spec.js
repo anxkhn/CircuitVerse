@@ -8,6 +8,7 @@ import CodeMirror from 'codemirror';
 import { setup } from '../src/setup';
 import load from '../src/data/load';
 import { scopeList } from '../src/circuit';
+import simulationArea from '../src/simulationArea';
 import SubCircuit from '../src/subcircuit';
 import { runAll, runTestBench, updateTestbenchUI } from '../src/testbench';
 import circuitData from './circuits/subCircuit-circuitdata.json';
@@ -72,6 +73,18 @@ describe('Testbench data stays with its own circuit', () => {
         const halfAdder = scopeList[HALF_ADDER_ID];
         expect(runAll(main.testbenchData.testData, main).summary).toEqual({ passed: 8, total: 8 });
         expect(runAll(halfAdder.testbenchData.testData, halfAdder).summary).toEqual({ passed: 4, total: 4 });
+    });
+
+    test('Run All leaves a paused clock paused', () => {
+        load(projectWithTests({ [HALF_ADDER_ID]: halfAdderTest }));
+        const halfAdder = scopeList[HALF_ADDER_ID];
+        simulationArea.clockEnabled = false;
+        try {
+            runAll(halfAdder.testbenchData.testData, halfAdder);
+            expect(simulationArea.clockEnabled).toBe(false);
+        } finally {
+            simulationArea.clockEnabled = true;
+        }
     });
 });
 
