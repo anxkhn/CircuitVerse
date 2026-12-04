@@ -983,14 +983,14 @@ function openCreator(type, dataString) {
     }
 
     if (type === 'edit') {
-        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&data=${dataString}&popUp=true`;
+        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&data=${encodeURIComponent(dataString)}&popUp=true`;
         popUp = window.open(url, 'popupWindow', POPUP_STYLE_STRING);
         creatorOpenPrompt(popUp);
         window.addEventListener('message', dataListener);
     }
 
     if (type === 'result') {
-        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&result=${dataString}&popUp=true`;
+        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&result=${encodeURIComponent(dataString)}&popUp=true`;
         popUp = window.open(url, 'popupWindow', POPUP_STYLE_STRING);
     }
 

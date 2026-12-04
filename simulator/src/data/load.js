@@ -132,7 +132,7 @@ export function loadScope(scope, data) {
 
     // If Test exists, then restore
     if (data.testbenchData) {
-        globalScope.testbenchData = new TestbenchData(
+        scope.testbenchData = new TestbenchData(
             data.testbenchData.testData,
             data.testbenchData.currentGroup,
             data.testbenchData.currentCase
