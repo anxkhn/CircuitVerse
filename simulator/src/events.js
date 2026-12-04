@@ -91,6 +91,12 @@ export function paste(copyData) {
         }
     }
 
+    // Pasted nodes keep the clipboard's connections and do not join whatever they are pasted onto
+    for (let i = 0; i < tempScope.allNodes.length; i++) {
+        tempScope.allNodes[i].prevx = tempScope.allNodes[i].absX();
+        tempScope.allNodes[i].prevy = tempScope.allNodes[i].absY();
+    }
+
     Object.keys(tempScope).forEach((l) => {
         if (tempScope[l] instanceof Array && l !== 'objects' && l !== 'CircuitElement') {
             globalScope[l].extend(tempScope[l]);

@@ -152,6 +152,10 @@ export default class Node {
         this.label = label;
         this.prevx = undefined;
         this.prevy = undefined;
+        // created automatically when wires are rerouted
+        this.autoRouted = false;
+        // moved as part of a multi-object selection since the last position update
+        this.selectionDragged = false;
         this.leftx = x;
         this.lefty = y;
         this.x = x;
@@ -231,6 +235,7 @@ export default class Node {
     drag() {
         this.x = this.oldx + simulationArea.mouseX - simulationArea.mouseDownX;
         this.y = this.oldy + simulationArea.mouseY - simulationArea.mouseDownY;
+        if (simulationArea.groupDrag) this.selectionDragged = true;
     }
 
     /**
@@ -561,6 +566,22 @@ export default class Node {
     }
 
     /**
+     * connects a node that has moved since the last position update to what it landed on
+     */
+    settlePosition() {
+        if (this.absX() != this.prevx || this.absY() != this.prevy) { // Connect to any node
+            // Only a new node (a placed element's pin or a node the user drew) or a wire node the user moved on
+            // its own may join a different net by landing on it. Pins of a moved element, bends routed after it
+            // and nodes moved as part of a selection only merge with their own net.
+            const joinAnyNet = this.prevx === undefined ? !this.autoRouted : this.type === NODE_INTERMEDIATE && !this.selectionDragged;
+            this.prevx = this.absX();
+            this.prevy = this.absY();
+            this.nodeConnect(!joinAnyNet);
+        }
+        this.selectionDragged = false;
+    }
+
+    /**
     * used to update nodes if there is a event like click or hover on the node.
     * many booleans are used to check if certain properties are to be updated.
     */
@@ -570,13 +591,7 @@ export default class Node {
         if (this == simulationArea.hover) simulationArea.hover = undefined;
         this.hover = this.isHover();
 
-        if (!simulationArea.mouseDown) {
-            if (this.absX() != this.prevx || this.absY() != this.prevy) { // Connect to any node
-                this.prevx = this.absX();
-                this.prevy = this.absY();
-                this.nodeConnect();
-            }
-        }
+        if (!simulationArea.mouseDown) this.settlePosition();
 
         if (this.hover) {
             simulationArea.hover = this;
@@ -595,6 +610,7 @@ export default class Node {
             this.prev = 'a';
             if (this.type == NODE_INTERMEDIATE) {
                 if (!simulationArea.shiftDown && simulationArea.multipleObjectSelections.contains(this)) {
+                    simulationArea.groupDrag = simulationArea.multipleObjectSelections.length > 1 ? { scope: globalScope, objects: simulationArea.multipleObjectSelections.slice() } : null;
                     for (var i = 0; i < simulationArea.multipleObjectSelections.length; i++) {
                         simulationArea.multipleObjectSelections[i].startDragging();
                     }
@@ -620,10 +636,13 @@ export default class Node {
             if (this.type == NODE_INTERMEDIATE) {
                 if (this.connections.length == 1 && this.connections[0].absX() == simulationArea.mouseX && this.absX() == simulationArea.mouseX) {
                     this.y = simulationArea.mouseY - this.parent.y;
+                    // Shift skips the group drag loop above, but this end still moves with its group
+                    if (simulationArea.groupDrag && simulationArea.groupDrag.objects.includes(this)) this.selectionDragged = true;
                     this.prev = 'a';
                     return;
                 } if (this.connections.length == 1 && this.connections[0].absY() == simulationArea.mouseY && this.absY() == simulationArea.mouseY) {
                     this.x = simulationArea.mouseX - this.parent.x;
+                    if (simulationArea.groupDrag && simulationArea.groupDrag.objects.includes(this)) this.selectionDragged = true;
                     this.prev = 'a';
                     return;
                 }
@@ -653,6 +672,9 @@ export default class Node {
             if (simulationArea.mouseX == this.absX() && simulationArea.mouseY == this.absY()) {
                 return; // no new node situation
             }
+
+            // A group move never draws a wire, even if Shift or the selection changed during the gesture
+            if (simulationArea.groupDrag) return;
 
             var x1; var y1; var x2; var y2; var
                 flag = 0;
@@ -764,6 +786,24 @@ export default class Node {
         scheduleUpdate();
     }
 
+    /**
+     * returns this node and every node reachable from it through connections
+     */
+    connectedNodes() {
+        const net = new Set([this]);
+        const stack = [this];
+        while (stack.length) {
+            const node = stack.pop();
+            for (let i = 0; i < node.connections.length; i++) {
+                if (!net.has(node.connections[i])) {
+                    net.add(node.connections[i]);
+                    stack.push(node.connections[i]);
+                }
+            }
+        }
+        return net;
+    }
+
     isClicked() {
         return this.absX() == simulationArea.mouseX && this.absY() == simulationArea.mouseY;
     }
@@ -777,13 +817,19 @@ export default class Node {
      * else: it adds all the nodes onto the stack
      * and they are processed to generate verilog
      */
-    nodeConnect() {
+    nodeConnect(sameNetOnly = false) {
         var x = this.absX();
         var y = this.absY();
         var n;
+        let net;
+        const inNet = (node) => {
+            if (!sameNetOnly) return true;
+            if (!net) net = this.connectedNodes();
+            return net.has(node);
+        };
 
         for (var i = 0; i < this.parent.scope.allNodes.length; i++) {
-            if (this != this.parent.scope.allNodes[i] && x == this.parent.scope.allNodes[i].absX() && y == this.parent.scope.allNodes[i].absY()) {
+            if (this != this.parent.scope.allNodes[i] && x == this.parent.scope.allNodes[i].absX() && y == this.parent.scope.allNodes[i].absY() && inNet(this.parent.scope.allNodes[i])) {
                 n = this.parent.scope.allNodes[i];
                 if (this.type == NODE_INTERMEDIATE) {
                     for (var j = 0; j < this.connections.length; j++) {
@@ -800,10 +846,11 @@ export default class Node {
 
         if (n == undefined) {
             for (var i = 0; i < this.parent.scope.wires.length; i++) {
-                if (this.parent.scope.wires[i].checkConvergence(this)) {
+                if (this.parent.scope.wires[i].checkConvergence(this) && inNet(this.parent.scope.wires[i].node1) && inNet(this.parent.scope.wires[i].node2)) {
                     var n = this;
                     if (this.type != NODE_INTERMEDIATE) {
                         n = new Node(this.absX(), this.absY(), 2, this.scope.root);
+                        n.autoRouted = sameNetOnly;
                         this.connect(n);
                     }
                     this.parent.scope.wires[i].converge(n);

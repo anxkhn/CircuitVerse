@@ -33,6 +33,8 @@ import { clockTick } from './utils';
  * @property {Array} simulationQueue - simulation queue
  * @property {number} clickCount - number of clicks
  * @property {string} lock - locked or unlocked
+ * @property {?Object} groupDrag - the current mouse gesture moving a selection of more than one object:
+ *     the circuit it started in (scope) and the objects selected when it started (objects), or null
  * @property {function} timer - timer
  * @property {function} setup - to setup the simulaton area
  * @property {function} changeClockTime - change clock time
@@ -67,6 +69,7 @@ const simulationArea = {
     simulationQueue: undefined,
     multiAddElement: false,
     touch: false,
+    groupDrag: null,
 
     clickCount: 0, // Double click
     lock: 'unlocked',

@@ -128,6 +128,12 @@ export function loadScope(scope, data, keepRuntimeKeys = false) {
     });
     removeBugNodes(scope); // To be deprecated
 
+    // Loaded nodes already have their saved connections; do not also join them to whatever they overlap
+    for (let i = 0; i < scope.allNodes.length; i++) {
+        scope.allNodes[i].prevx = scope.allNodes[i].absX();
+        scope.allNodes[i].prevy = scope.allNodes[i].absY();
+    }
+
     // If Verilog Circuit Metadata exists, then restore
     if (data.verilogMetadata) {
         scope.verilogMetadata = data.verilogMetadata;
