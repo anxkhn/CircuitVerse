@@ -99,11 +99,13 @@ export default class Wire {
                 if (this.node1.absY() !== this.y1) {
                     // if(this.checkConnections()){this.delete();return;}
                     n = new Node(this.node2.absX(), this.node1.absY(), 2, this.scope.root);
+                    n.autoRouted = true;
                     this.converge(n);
                     updated = true;
                 } else if (this.node2.absY() !== this.y2) {
                     // if(this.checkConnections()){this.delete();return;}
                     n = new Node(this.node1.absX(), this.node2.absY(), 2, this.scope.root);
+                    n.autoRouted = true;
                     this.converge(n);
                     updated = true;
                 }
@@ -111,11 +113,13 @@ export default class Wire {
                 if (this.node1.absX() !== this.x1) {
                     // if(this.checkConnections()){this.delete();return;}
                     n = new Node(this.node1.absX(), this.node2.absY(), 2, this.scope.root);
+                    n.autoRouted = true;
                     this.converge(n);
                     updated = true;
                 } else if (this.node2.absX() !== this.x2) {
                     // if(this.checkConnections()){this.delete();return;}
                     n = new Node(this.node2.absX(), this.node1.absY(), 2, this.scope.root);
+                    n.autoRouted = true;
                     this.converge(n);
                     updated = true;
                 }

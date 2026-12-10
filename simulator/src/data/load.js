@@ -7,7 +7,7 @@ import { updateRestrictedElementsInScope } from '../restrictedElementDiv';
 import simulationArea from '../simulationArea';
 
 import { loadSubCircuit } from '../subcircuit';
-import { scheduleBackup } from './backupCircuit';
+import { scheduleBackup, stripRuntimeKeys } from './backupCircuit';
 import { showProperties } from '../ux';
 import { constructNodeConnections, loadNode, replace } from '../node';
 import { generateId } from '../utils';
@@ -35,7 +35,7 @@ function rectifyObjectType(obj) {
  * @param {Scope} scope - circuit in which we want to load modules
  * @category data
  */
-function loadModule(data, scope) {
+function loadModule(data, scope, keepRuntimeKeys) {
     // Create circuit element
     var obj = new modules[rectifyObjectType(data.objectType)](data.x, data.y, scope, ...data.customData.constructorParamaters || []);
     // Sets directions
@@ -53,7 +53,7 @@ function loadModule(data, scope) {
     // Restore other values
     if (data.customData.values) {
         for (var prop in data.customData.values) {
-            obj[prop] = data.customData.values[prop];
+            if (prop !== 'runtimeKey' || keepRuntimeKeys) obj[prop] = data.customData.values[prop];
         }
     }
 
@@ -94,9 +94,12 @@ function removeBugNodes(scope = globalScope) {
  * Function to load a full circuit
  * @param {Scope} scope
  * @param {JSON} data
+ * @param {boolean} keepRuntimeKeys - true only for a backup made in this session,
+ * whose keys still identify the elements (see restoreRAMData)
  * @category data
  */
-export function loadScope(scope, data) {
+export function loadScope(scope, data, keepRuntimeKeys = false) {
+    if (!keepRuntimeKeys) stripRuntimeKeys(data);
     const ML = moduleList.slice(); // Module List copy
     scope.restrictedCircuitElementsUsed = data.restrictedCircuitElementsUsed;
 
@@ -110,11 +113,11 @@ export function loadScope(scope, data) {
         if (data[ML[i]]) {
             if (ML[i] === 'SubCircuit') {
                 // Load subcircuits differently
-                for (let j = 0; j < data[ML[i]].length; j++) { loadSubCircuit(data[ML[i]][j], scope); }
+                for (let j = 0; j < data[ML[i]].length; j++) { loadSubCircuit(keepRuntimeKeys ? data[ML[i]][j] : { ...data[ML[i]][j], runtimeKey: undefined }, scope); }
             } else {
                 // Load everything else similarly
                 for (let j = 0; j < data[ML[i]].length; j++) {
-                    loadModule(data[ML[i]][j], scope);
+                    loadModule(data[ML[i]][j], scope, keepRuntimeKeys);
                 }
             }
         }
@@ -125,6 +128,12 @@ export function loadScope(scope, data) {
     });
     removeBugNodes(scope); // To be deprecated
 
+    // Loaded nodes already have their saved connections; do not also join them to whatever they overlap
+    for (let i = 0; i < scope.allNodes.length; i++) {
+        scope.allNodes[i].prevx = scope.allNodes[i].absX();
+        scope.allNodes[i].prevy = scope.allNodes[i].absY();
+    }
+
     // If Verilog Circuit Metadata exists, then restore
     if (data.verilogMetadata) {
         scope.verilogMetadata = data.verilogMetadata;
@@ -132,7 +141,7 @@ export function loadScope(scope, data) {
 
     // If Test exists, then restore
     if (data.testbenchData) {
-        globalScope.testbenchData = new TestbenchData(
+        scope.testbenchData = new TestbenchData(
             data.testbenchData.testData,
             data.testbenchData.currentGroup,
             data.testbenchData.currentCase

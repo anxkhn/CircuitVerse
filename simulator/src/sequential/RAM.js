@@ -2,7 +2,8 @@ import CircuitElement from '../circuitElement';
 import Node, { findNode } from '../node';
 import simulationArea from '../simulationArea';
 import { correctWidth, fillText2, fillText4, drawCircle2 } from '../canvasApi';
-import {parseNumber, showMessage} from '../utils';
+import {parseNumber, showMessage, generateId} from '../utils';
+import { updateSimulationSet, updateCanvasSet } from '../engine';
 /**
  * @class
  * RAM Component.
@@ -64,6 +65,8 @@ export default class RAM extends CircuitElement {
         this.coreDump = new Node(-20, this.downDimensionY, 0, this, 1, 'CORE DUMP');
         this.dataOut = new Node(this.rightDimensionX, 0, 1, this, this.bitWidth, 'DATA OUT');
         this.prevCoreDumpValue = undefined;
+        // Identifies the RAM across rebuilds of its circuit, see restoreRAMData
+        this.runtimeKey = generateId();
 
         this.clearData();
     }
@@ -80,6 +83,8 @@ export default class RAM extends CircuitElement {
                 coreDump: findNode(this.coreDump),
                 dataOut: findNode(this.dataOut),
             },
+            // Removed from data that leaves the session, see stripRuntimeKeys
+            values: { runtimeKey: this.runtimeKey },
         };
     }
 
@@ -105,6 +110,21 @@ export default class RAM extends CircuitElement {
     clearData() {
         this.data = new Array(Math.pow(2, this.addressWidth));
         this.tooltipText = `${this.memSizeString()} ${this.shortName}`;
+    }
+
+    resetData() {
+        this.clearData();
+        this.refreshOutput();
+    }
+
+    /**
+     * Shows the word at the current address on DATA OUT in the next run after the
+     * contents were edited by the user, without running the write, reset or dump logic.
+     */
+    refreshOutput() {
+        this.refreshPending = true;
+        updateSimulationSet(true);
+        updateCanvasSet(true);
     }
 
     isResolvable() {
@@ -197,7 +217,7 @@ export default class RAM extends CircuitElement {
         var oldData = this.data;
         try {
             var ramSize = 1 << this.addressWidth;
-            var maxNumber = 1 << this.bitWidth;
+            var maxNumber = 2 ** this.bitWidth;
             this.clearData();
 
             data = data.split(/[, \n\t]/);
@@ -217,6 +237,7 @@ export default class RAM extends CircuitElement {
                 this.data[i] = dataCell;
             }
             showMessage(`${data.length} data cells loaded`);
+            this.refreshOutput();
         }
         catch (e) {
             this.data = oldData;
@@ -274,7 +295,55 @@ RAM.prototype.mutableProperties = {
     reset: {
         name: 'Reset',
         type: 'button',
-        func: 'clearData',
+        func: 'resetData',
     },
 };
 RAM.prototype.objectType = 'RAM';
+
+/**
+ * Pairs elements of a circuit with their counterparts in a rebuilt copy of it
+ * by runtimeKey.
+ */
+function pairByKey(oldList, newList) {
+    // A key held by more than one element on either side pairs nothing
+    const byKey = (list) => {
+        const elements = new Map();
+        list.forEach((element) => {
+            elements.set(element.runtimeKey, elements.has(element.runtimeKey) ? null : element);
+        });
+        return elements;
+    };
+    const oldElements = byKey(oldList);
+    const pairs = [];
+    byKey(newList).forEach((newElement, key) => {
+        const oldElement = oldElements.get(key);
+        if (newElement && oldElement) pairs.push([oldElement, newElement]);
+    });
+    return pairs;
+}
+
+/**
+ * RAM contents are not saved, so rebuilding a circuit from its backup (undo,
+ * redo, copy, cut, reloading an edited subcircuit) empties its RAMs.
+ * Carries the contents over to the RAMs that survive the rebuild, including
+ * the ones inside subcircuits. A RAM without a counterpart of the same size
+ * stays empty.
+ * The new RAMs take over the data arrays of the old ones without copying them,
+ * so the old circuit must not be simulated afterwards; every caller discards it.
+ * @param {Scope} oldScope - the circuit being replaced
+ * @param {Scope} newScope - the rebuilt circuit
+ */
+export function restoreRAMData(oldScope, newScope) {
+    const rams = pairByKey(oldScope.RAM, newScope.RAM);
+    for (let i = 0; i < rams.length; i++) {
+        const [oldRAM, newRAM] = rams[i];
+        if (oldRAM.bitWidth === newRAM.bitWidth && oldRAM.addressWidth === newRAM.addressWidth) {
+            newRAM.data = oldRAM.data;
+        }
+    }
+    const subCircuits = pairByKey(oldScope.SubCircuit, newScope.SubCircuit);
+    for (let i = 0; i < subCircuits.length; i++) {
+        const [oldSub, newSub] = subCircuits[i];
+        restoreRAMData(oldSub.localScope, newSub.localScope);
+    }
+}

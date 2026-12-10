@@ -170,6 +170,12 @@ export const moveElement = (direct) => () => {
                 simulationArea.lastSelected.x += 10;
                 break;
         }
+        // A nudge while a group drag is still held moves a member of the group, which must not join another net
+        const gesture = simulationArea.groupDrag;
+        if (gesture && simulationArea.mouseDown && gesture.scope === globalScope && gesture.objects.includes(simulationArea.lastSelected)
+            && simulationArea.lastSelected.objectType === 'Node') {
+            simulationArea.lastSelected.selectionDragged = true;
+        }
         updateSystem();
     }
 };

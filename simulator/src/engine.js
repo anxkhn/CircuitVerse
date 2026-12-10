@@ -10,11 +10,13 @@ import {
     dots, canvasMessage, findDimensions, rect2,
 } from './canvasApi';
 import { showProperties, prevPropertyObjGet } from './ux';
-import { showError } from './utils';
 import miniMapArea from './minimap';
 import { resetup } from './setup';
 import { verilogModeGet } from './Verilog2CV';
 import ContentionPendingData from './contention';
+import {
+    clearConflict, drawConflict, refreshConflict, reportContention, reportStackLimit, startConflictCheck,
+} from './conflict';
 
 /**
  * Core of the simulation and rendering algorithm.
@@ -161,14 +163,26 @@ export function forceResetNodesSet(param) {
  * @category engine
  */
 var errorDetected = false;
+// Whether the error was reported by conflict.js, which lifts it after a change
+var errorFromConflict = false;
 
 /**
  * used to set errorDetected
  * @param {boolean} param
+ * @param {boolean} fromConflict - set by conflict.js for its own reports
  * @category engine
  */
-export function errorDetectedSet(param) {
+export function errorDetectedSet(param, fromConflict = false) {
     errorDetected = param;
+    errorFromConflict = param && fromConflict;
+}
+
+/**
+ * @returns {boolean} whether the current error was reported by conflict.js
+ * @category engine
+ */
+export function errorFromConflictGet() {
+    return errorFromConflict;
 }
 
 /**
@@ -260,6 +274,7 @@ export function renderCanvas(scope) {
     for (let i = 0; i < renderOrder.length; i++) {
         for (var j = 0; j < scope[renderOrder[i]].length; j++) { scope[renderOrder[i]][j].draw(); }
     }
+    drawConflict(scope);
     // Show any message
     if (canvasMessageData.string !== undefined) {
         canvasMessage(ctx, canvasMessageData.string, canvasMessageData.x, canvasMessageData.y);
@@ -378,11 +393,13 @@ export function play(scope = globalScope, resetNodes = false) {
     if (errorDetected) return; // Don't simulate until error is fixed
     if (loading === true) return; // Don't simulate until loaded
 
+    const conflictReset = startConflictCheck(scope);
     simulationArea.simulationQueue.reset();
     plotArea.setExecutionTime(); // Waveform thing
     resetNodeHighlights(scope);
     // Reset Nodes if required
-    if (resetNodes || forceResetNodes) {
+    const nodesReset = resetNodes || forceResetNodes || conflictReset;
+    if (nodesReset) {
         scope.reset();
         simulationArea.simulationQueue.reset();
         forceResetNodesSet(false);
@@ -392,6 +409,15 @@ export function play(scope = globalScope, resetNodes = false) {
     simulationArea.contentionPending = new ContentionPendingData();
     // add inputs to the simulation queue
     scope.addInputs();
+    // Memories edited by the user since the last run show the new word at the
+    // current address. After a reset, the inputs reach the memory again anyway.
+    scope.RAM.concat(scope.EEPROM).forEach((memory) => {
+        if (!memory.refreshPending) return;
+        memory.refreshPending = false;
+        if (nodesReset || memory.address.value === undefined) return;
+        memory.dataOut.value = memory.data[memory.address.value] || 0;
+        simulationArea.simulationQueue.add(memory.dataOut);
+    });
     // to check if we have infinite loop in circuit
     let stepCount = 0;
     let elem;
@@ -406,19 +432,22 @@ export function play(scope = globalScope, resetNodes = false) {
 
         stepCount++;
         if (stepCount > 1000000) { // Cyclic or infinite Circuit Detection
-            showError('Simulation Stack limit exceeded: maybe due to cyclic paths or contention');
+            reportStackLimit(elem);
             forceResetNodesSet(true);
         }
     }
     // Check for Contentions
     if (simulationArea.contentionPending.size() > 0) {
-        for (const [ourNode, theirNode] of simulationArea.contentionPending.nodes()) {
+        const contentions = simulationArea.contentionPending.nodes();
+        for (const [ourNode, theirNode] of contentions) {
             ourNode.highlighted = true;
             theirNode.highlighted = true;
         }
 
         forceResetNodesSet(true);
-        showError('Contention Error: One or more bus contentions in the circuit (check highlighted nodes)');
+        reportContention(contentions);
+    } else if (!errorDetected) {
+        clearConflict();
     }
 }
 
@@ -502,6 +531,7 @@ export function update(scope = globalScope, updateEverything = false) {
     if (!embed && simulationArea.mouseDown && simulationArea.lastSelected && simulationArea.lastSelected !== globalScope.root) {
         if (!lightMode) { $('#miniMap').fadeOut('fast'); }
     }
+    refreshConflict();
     // Run simulation
     if (updateSimulation) {
         play();

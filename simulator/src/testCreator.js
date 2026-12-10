@@ -230,27 +230,29 @@ function deleteOutput(element) {
     $('#tb-outputs-head').attr('colspan', outputCount);
 }
 
-/* Returns input/output(keys) and their bitwidths(values) */
+/* Returns the label and bitwidth of every input/output column, in column order */
 /* Called by getData() */
-function getBitWidths() {
-    const bitwidths = {};
+function getColumns() {
+    const columns = [];
     $('#testBenchTable').find('tr').eq(1).find('th')
         .slice(1)
         .each(function (index) {
-            const inp = $(this).text();
+            const label = $(this).children('span[contenteditable]')
+                .text()
+                .trim();
             const bw = $('#testBenchTable').find('tr').eq(2).find('td')
                 .slice(1)
                 .eq(index)
                 .html();
-            bitwidths[inp] = Number(bw);
+            columns.push({ label, bitWidth: Number(bw) });
         });
-    return bitwidths;
+    return columns;
 }
 
 /* Returns data for all the groups for all inputs and outputs */
 /* Called by parse() */
 function getData() {
-    const bitwidths = getBitWidths();
+    const columns = getColumns();
     const groups = [];
     const groupCount = $('#dataGroup').children().length;
     for (let group_i = 0; group_i < groupCount; group_i++) {
@@ -264,8 +266,8 @@ function getData() {
 
         // Push all the inputs in the group
         for (let inp_i = 0; inp_i < inputCount; inp_i++) {
-            const label = Object.keys(bitwidths)[inp_i];
-            const input = { label: label.slice(0, label.length - 1), bitWidth: bitwidths[label], values: [] };
+            const { label, bitWidth } = columns[inp_i];
+            const input = { label, bitWidth, values: [] };
             group_table.find('tr').each(function () {
                 input.values.push($(this).find('td').slice(1).eq(inp_i)
                     .html());
@@ -276,8 +278,8 @@ function getData() {
 
         // Push all the outputs in the group
         for (let out_i = 0; out_i < outputCount; out_i++) {
-            const label = Object.keys(bitwidths)[inputCount + out_i];
-            const output = { label: label.slice(0, label.length - 1), bitWidth: bitwidths[label], values: [] };
+            const { label, bitWidth } = columns[inputCount + out_i];
+            const output = { label, bitWidth, values: [] };
             group_table.find('tr').each(function () {
                 output.values.push($(this).find('td').slice(1).eq(inputCount + out_i)
                     .html());
@@ -346,7 +348,7 @@ function importFromCSV() {
         const csvContent = reader.result;
         const jsonData = csv2json(csvContent, 1, 1);
 
-        window.location = `/testbench?scopeID=${circuitScopeID || ''}&data=${jsonData}&popUp=${isPopup}`;
+        window.location = `/testbench?scopeID=${circuitScopeID || ''}&data=${encodeURIComponent(jsonData)}&popUp=${isPopup}`;
     };
 
     reader.readAsText(file);

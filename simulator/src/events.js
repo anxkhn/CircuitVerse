@@ -5,11 +5,12 @@ import { loadScope } from './data/load';
 import {
     scheduleUpdate, updateSimulationSet, updateSubcircuitSet, forceResetNodesSet,
 } from './engine';
-import { backUp } from './data/backupCircuit';
+import { backUp, stripRuntimeKeys } from './data/backupCircuit';
 import { getNextPosition } from './modules';
 import { generateId } from './utils';
 import simulationArea from './simulationArea';
 import { TestbenchData } from './testbench';
+import { restoreRAMData } from './sequential/RAM';
 
 /**
  * Helper function to paste
@@ -90,6 +91,12 @@ export function paste(copyData) {
         }
     }
 
+    // Pasted nodes keep the clipboard's connections and do not join whatever they are pasted onto
+    for (let i = 0; i < tempScope.allNodes.length; i++) {
+        tempScope.allNodes[i].prevx = tempScope.allNodes[i].absX();
+        tempScope.allNodes[i].prevy = tempScope.allNodes[i].absY();
+    }
+
     Object.keys(tempScope).forEach((l) => {
         if (tempScope[l] instanceof Array && l !== 'objects' && l !== 'CircuitElement') {
             globalScope[l].extend(tempScope[l]);
@@ -127,7 +134,8 @@ export function cut(copyList) {
     var oldOy = globalScope.oy;
     var oldScale = globalScope.scale;
     d = backUp(globalScope);
-    loadScope(tempScope, d);
+    loadScope(tempScope, d, true);
+    restoreRAMData(globalScope, tempScope);
     scopeList[tempScope.id] = tempScope;
 
     for (let i = 0; i < copyList.length; i++) {
@@ -169,12 +177,12 @@ export function cut(copyList) {
 
     updateSimulationSet(true);
 
-    var data = backUp(globalScope);
+    var data = stripRuntimeKeys(backUp(globalScope));
     data.logixClipBoardData = true;
     var dependencyList = globalScope.getDependencies();
     data.dependencies = {};
     Object.keys(dependencyList).forEach((dependency) => {
-        data.dependencies[dependency] = backUp(scopeList[dependency]);
+        data.dependencies[dependency] = stripRuntimeKeys(backUp(scopeList[dependency]));
     });
     data.logixClipBoardData = true;
     data = JSON.stringify(data);
@@ -207,7 +215,8 @@ export function copy(copyList, cutflag = false) {
     var d = backUp(globalScope);
     const oldTestbenchData = globalScope.testbenchData;
 
-    loadScope(tempScope, d);
+    loadScope(tempScope, d, true);
+    restoreRAMData(globalScope, tempScope);
     scopeList[tempScope.id] = tempScope;
 
     if (cutflag) {
@@ -251,7 +260,7 @@ export function copy(copyList, cutflag = false) {
 
     updateSimulationSet(true);
 
-    var data = backUp(globalScope);
+    var data = stripRuntimeKeys(backUp(globalScope));
     data.scopes = [];
     var dependencyList = {};
     var requiredDependencies = globalScope.getDependencies();
@@ -263,7 +272,7 @@ export function copy(copyList, cutflag = false) {
         if (completed[id]) return;
         for (let i = 0; i < dependencyList[id].length; i++) { saveScope(dependencyList[id][i]); }
         completed[id] = true;
-        data.scopes.push(backUp(scopeList[id]));
+        data.scopes.push(stripRuntimeKeys(backUp(scopeList[id])));
     }
     for (let i = 0; i < requiredDependencies.length; i++) { saveScope(requiredDependencies[i]); }
     data.logixClipBoardData = true;

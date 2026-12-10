@@ -5,6 +5,7 @@
 
 import { scheduleBackup } from './data/backupCircuit';
 import { changeClockEnable } from './sequential';
+import simulationArea from './simulationArea';
 import { play } from './engine';
 import Scope from './circuit';
 import { showMessage, escapeHtml } from './utils';
@@ -33,6 +34,7 @@ function dec2bin(dec, bitWidth = undefined) {
     if (dec === undefined) return 'X';
     const bin = (dec >>> 0).toString(2);
     if (!bitWidth) return bin;
+    if (bin.length > bitWidth) return 'X';
 
     return '0'.repeat(bitWidth - bin.length) + bin;
 }
@@ -395,6 +397,7 @@ export function setupTestbenchUI() {
 export function runAll(data, scope = globalScope) {
     // Stop the clocks
     // TestBench will now take over clock toggling
+    const clockWasEnabled = simulationArea.clockEnabled;
     changeClockEnable(false);
 
     const { inputs, outputs, reset } = bindIO(data, scope);
@@ -432,8 +435,8 @@ export function runAll(data, scope = globalScope) {
         if (data.type === 'seq') triggerReset(reset);
     });
 
-    // Tests done, restart the clocks
-    changeClockEnable(true);
+    // Tests done, put the clocks back as they were
+    changeClockEnable(clockWasEnabled);
 
     // Return results
     const results = {};
@@ -983,14 +986,14 @@ function openCreator(type, dataString) {
     }
 
     if (type === 'edit') {
-        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&data=${dataString}&popUp=true`;
+        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&data=${encodeURIComponent(dataString)}&popUp=true`;
         popUp = window.open(url, 'popupWindow', POPUP_STYLE_STRING);
         creatorOpenPrompt(popUp);
         window.addEventListener('message', dataListener);
     }
 
     if (type === 'result') {
-        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&result=${dataString}&popUp=true`;
+        const url = `${TESTBENCH_CREATOR_PATH}?scopeID=${globalScope.id}&result=${encodeURIComponent(dataString)}&popUp=true`;
         popUp = window.open(url, 'popupWindow', POPUP_STYLE_STRING);
     }
 
