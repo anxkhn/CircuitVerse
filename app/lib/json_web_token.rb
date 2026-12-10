@@ -2,9 +2,17 @@
 
 class JsonWebToken
   def self.encode(payload)
-    payload[:rememberme] ||= true
-    payload.reverse_merge!(meta(payload[:rememberme]))
-    JWT.encode(payload, private_key, "RS256")
+    claims = payload.dup
+    remember_me = if claims.key?(:rememberme)
+      claims[:rememberme]
+    elsif claims.key?(:remember_me)
+      claims[:remember_me]
+    else
+      true
+    end
+    claims[:rememberme] = remember_me
+    claims.reverse_merge!(meta(remember_me))
+    JWT.encode(claims, private_key, "RS256")
   end
 
   def self.decode(token)
